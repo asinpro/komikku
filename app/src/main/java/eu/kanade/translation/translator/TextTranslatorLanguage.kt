@@ -187,8 +187,8 @@ enum class TextTranslatorLanguage(val code: String, val label: String) {
     YIDDISH("yi", "Yiddish"),
     YORUBA("yo", "Yoruba"),
     ZHUANG_CHUANG("za", "Zhuang; Chuang"),
-    CHINESESIM("zh", "Chinese Simplified"),
-    CHINESETRAD("zh", "Chinese Traditional"),
+    CHINESESIM("zh-CN", "Chinese Simplified"),
+    CHINESETRAD("zh-TW", "Chinese Traditional"),
     ZULU("zu", "Zulu"),
     ;
 
@@ -196,7 +196,7 @@ enum class TextTranslatorLanguage(val code: String, val label: String) {
 
         fun mlkitSupportedLanguages(): List<TextTranslatorLanguage> {
             val langs = TranslateLanguage.getAllLanguages()
-            return entries.filter { langs.contains(it.code) }
+            return entries.filter { langs.contains(it.code) || (it.code.startsWith("zh") && langs.contains("zh")) }
         }
 
         fun fromPref(pref: Preference<String>): TextTranslatorLanguage {

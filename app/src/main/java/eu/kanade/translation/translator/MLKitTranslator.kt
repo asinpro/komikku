@@ -15,7 +15,11 @@ class MLKitTranslator(
 
     private var translator = Translation.getClient(
         TranslatorOptions.Builder().setSourceLanguage(fromLang.code)
-            .setTargetLanguage(TranslateLanguage.fromLanguageTag(toLang.code) ?: TranslateLanguage.ENGLISH)
+            .setTargetLanguage(
+                TranslateLanguage.fromLanguageTag(
+                    if (toLang.code.startsWith("zh")) "zh" else toLang.code
+                ) ?: TranslateLanguage.ENGLISH
+            )
             .build(),
     )
 

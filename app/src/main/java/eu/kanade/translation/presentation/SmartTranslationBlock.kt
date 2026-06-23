@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +14,9 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,8 +47,8 @@ fun SmartTranslationBlock(
             .requiredSize(width, height),
     ) {
         val density = LocalDensity.current
-        val fontSize = remember { mutableStateOf(16.sp) }
-        SubcomposeLayout { constraints ->
+        val textMeasurer = rememberTextMeasurer()
+        val fontSize = remember(block.translation, width, height, density, fontFamily) {
             val maxWidthPx = with(density) { width.roundToPx() }
             val maxHeightPx = with(density) { height.roundToPx() }
 
@@ -57,37 +59,32 @@ fun SmartTranslationBlock(
 
             while (low <= high) {
                 val mid = ((low + high) / 2)
-                val textLayoutResult = subcompose(mid.sp) {
-                    Text(
-                        text = block.translation,
+                val textLayoutResult = textMeasurer.measure(
+                    text = AnnotatedString(block.translation),
+                    style = TextStyle(
                         fontSize = mid.sp,
                         fontFamily = fontFamily,
-                        color = Color.Black,
-                        overflow = TextOverflow.Visible,
-                        textAlign = TextAlign.Center,
-                        maxLines = Int.MAX_VALUE,
-                        softWrap = true,
-                        modifier = Modifier
-                            .width(width)
-                            .rotate(if (isVertical) 0f else block.angle)
-                            .align(Alignment.Center),
-                    )
-                }[0].measure(Constraints(maxWidth = maxWidthPx))
+                        textAlign = TextAlign.Center
+                    ),
+                    constraints = Constraints(maxWidth = maxWidthPx)
+                )
 
-                if (textLayoutResult.height <= maxHeightPx) {
+                if (textLayoutResult.size.height <= maxHeightPx) {
                     bestSize = mid
                     low = mid + 1
                 } else {
                     high = mid - 1
                 }
             }
-            fontSize.value = bestSize.sp
+            bestSize.sp
+        }
 
+        SubcomposeLayout { constraints ->
             // Measure final layout
             val textPlaceable = subcompose(Unit) {
                 Text(
                     text = block.translation,
-                    fontSize = fontSize.value,
+                    fontSize = fontSize,
                     fontFamily = fontFamily,
                     color = Color.Black,
                     softWrap = true,

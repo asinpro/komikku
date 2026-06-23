@@ -30,8 +30,8 @@ class PageTranslationHelper {
             var width = maxOf(r1.width + r1.x, r2.width + r2.x)
             val x = minOf(r1.x, r2.x)
             val y = minOf(r1.y, r2.y)
-            width = width - r1.x
-            height = height - r1.y
+            width = width - x
+            height = height - y
 
             return TranslationBlock(
                 text = "${r1.text}\n${r2.text}",
