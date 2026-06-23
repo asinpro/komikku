@@ -191,6 +191,9 @@ dependencies {
     // SY -->
     implementation(projects.i18nSy)
     // SY <--
+    // AT -->
+    implementation(projects.i18nAt)
+    // AT <--
     implementation(projects.core.archive)
     implementation(projects.core.common)
     implementation(projects.coreMetadata)
@@ -335,6 +338,15 @@ dependencies {
 
     // ZXing Android Embedded
     implementation(sylibs.zxing.android.embedded)
+
+    // AT -->
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.text.recognition.japanese)
+    implementation(libs.mlkit.text.recognition.korean)
+    implementation(libs.mlkit.text.recognition.chinese)
+    implementation(libs.mlkit.text.translate)
+    implementation(libs.google.generativeai)
+    // AT <--
 }
 
 androidComponents {
