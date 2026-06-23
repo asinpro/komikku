@@ -1,5 +1,8 @@
 package eu.kanade.translation.translator
 
+import eu.kanade.tachiyomi.network.NetworkHelper
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import eu.kanade.tachiyomi.network.await
 import eu.kanade.translation.model.PageTranslation
 import eu.kanade.translation.recognizer.TextRecognizerLanguage
@@ -16,7 +19,7 @@ class GoogleTranslator(
 ) : TextTranslator {
     private val client1 = "gtx"
     private val client2 = "webapp"
-    val okHttpClient = OkHttpClient()
+    val okHttpClient = Injekt.get<NetworkHelper>().client
 
     override suspend fun translate(pages: MutableMap<String, PageTranslation>) {
         pages.mapValues { (_, v) ->
