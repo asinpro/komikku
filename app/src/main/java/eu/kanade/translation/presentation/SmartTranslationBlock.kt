@@ -12,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.AnnotatedString
@@ -45,6 +44,7 @@ fun SmartTranslationBlock(
             .wrapContentSize(Alignment.CenterStart, true)
             .offset(xPx.pxToDp(), yPx.pxToDp())
             .requiredSize(width, height),
+        contentAlignment = Alignment.Center,
     ) {
         val density = LocalDensity.current
         val textMeasurer = rememberTextMeasurer()
@@ -79,29 +79,18 @@ fun SmartTranslationBlock(
             bestSize.sp
         }
 
-        SubcomposeLayout { constraints ->
-            // Measure final layout
-            val textPlaceable = subcompose(Unit) {
-                Text(
-                    text = block.translation,
-                    fontSize = fontSize,
-                    fontFamily = fontFamily,
-                    color = Color.Black,
-                    softWrap = true,
-                    overflow = TextOverflow.Visible,
-                    textAlign = TextAlign.Center,
-                    maxLines = Int.MAX_VALUE,
-                    modifier = Modifier
-                        .width(width)
-                        .rotate(if (isVertical) 0f else block.angle)
-                        .align(Alignment.Center),
-//                        .background(color = Color.Blue),
-                )
-            }[0].measure(constraints)
-
-            layout(textPlaceable.width, textPlaceable.height) {
-                textPlaceable.place(0, 0)
-            }
-        }
+        Text(
+            text = block.translation,
+            fontSize = fontSize,
+            fontFamily = fontFamily,
+            color = Color.Black,
+            softWrap = true,
+            overflow = TextOverflow.Visible,
+            textAlign = TextAlign.Center,
+            maxLines = Int.MAX_VALUE,
+            modifier = Modifier
+                .width(width)
+                .rotate(if (isVertical) 0f else block.angle),
+        )
     }
 }
