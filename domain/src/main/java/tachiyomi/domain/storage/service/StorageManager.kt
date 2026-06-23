@@ -50,6 +50,9 @@ class StorageManager(
             .onEach { uri ->
                 baseDir = getBaseDir(uri)
                 baseDir?.let { parent ->
+                    // AT -->
+                    parent.createDirectory(TRANSLATION_PATH)
+                    // AT <--
                     parent.createDirectory(AUTOMATIC_BACKUPS_PATH)
                     parent.createDirectory(LOCAL_SOURCE_PATH)
                     parent.createDirectory(DOWNLOADS_PATH).also {
@@ -87,6 +90,12 @@ class StorageManager(
         return baseDir?.createDirectory(LOGS_PATH)
     }
     // SY <--
+
+    // AT -->
+    fun getTranslationsDirectory(): UniFile? {
+        return baseDir?.createDirectory(TRANSLATION_PATH)
+    }
+    // AT <--
 
     companion object {
         // KMK -->
@@ -226,3 +235,7 @@ private const val LOCAL_SOURCE_PATH = "local"
 // SY -->
 private const val LOGS_PATH = "logs"
 // SY <--
+
+// AT -->
+private const val TRANSLATION_PATH = "translations"
+// AT <--
