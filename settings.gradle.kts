@@ -55,6 +55,9 @@ include(":flagkit")
 // SY -->
 include(":i18n-sy")
 // SY <--
+// AT -->
+include(":i18n-at")
+// AT <--
 include(":macrobenchmark")
 include(":presentation-core")
 include(":presentation-widget")
