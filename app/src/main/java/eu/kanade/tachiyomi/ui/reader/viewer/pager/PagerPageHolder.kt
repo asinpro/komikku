@@ -28,6 +28,19 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.lang.withUIContext
+// AT -->
+import android.graphics.PointF
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
+import eu.kanade.translation.data.TranslationFont
+import eu.kanade.translation.presentation.PagerTranslationsView
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import tachiyomi.domain.translation.TranslationPreferences
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
+// AT <--
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.decoder.ImageDecoder
@@ -46,6 +59,11 @@ class PagerPageHolder(
     // KMK -->
     @ColorInt private val seedColor: Int? = null,
     // KMK <--
+    // AT -->
+    translationPreferences: TranslationPreferences = Injekt.get(),
+    private val font: TranslationFont = TranslationFont.fromPref(translationPreferences.translationFont()),
+    readerPreferences: ReaderPreferences = Injekt.get(),
+    // AT <--
 ) : ReaderPageImageView(readerThemedContext), ViewPagerAdapter.PositionableView {
 
     /**
@@ -53,6 +71,11 @@ class PagerPageHolder(
      */
     override val item
         get() = page to extraPage
+
+    // AT -->
+    private var showTranslations = true
+    private var translationsView: PagerTranslationsView? = null
+    // AT <--
 
     /**
      * Loading progress bar to indicate the current progress.
@@ -81,6 +104,17 @@ class PagerPageHolder(
         // SY -->
         extraLoadJob = scope.launch { loadPageAndProcessStatus(2) }
         // SY <--
+        // AT -->
+        showTranslations = readerPreferences.showTranslations().get()
+        readerPreferences.showTranslations().changes().onEach {
+            showTranslations = it
+            if (it) {
+                translationsView?.show()
+            } else {
+                translationsView?.hide()
+            }
+        }.launchIn(scope)
+        // AT <--
     }
 
     /**
@@ -133,7 +167,12 @@ class PagerPageHolder(
                             progressIndicator?.setProgress(value)
                         }
                     }
-                    Page.State.Ready -> setImage()
+                    Page.State.Ready -> {
+                        setImage()
+                        // AT -->
+                        addTranslationsView()
+                        // AT <--
+                    }
                     is Page.State.Error -> setError(state.error)
                 }
             }
@@ -426,11 +465,18 @@ class PagerPageHolder(
     private fun setError(error: Throwable?) {
         progressIndicator?.hide()
         showErrorLayout(error)
+        // AT -->
+        translationsView?.hide()
+        // AT <--
     }
 
     override fun onImageLoaded() {
         super.onImageLoaded()
         progressIndicator?.hide()
+        // AT -->
+        updateTranslationCoords(pageView as SubsamplingScaleImageView)
+        translationsView?.show()
+        // AT <--
     }
 
     /**
@@ -439,6 +485,9 @@ class PagerPageHolder(
     override fun onImageLoadError(error: Throwable?) {
         super.onImageLoadError(error)
         setError(error)
+        // AT -->
+        translationsView?.hide()
+        // AT <--
     }
 
     /**
@@ -447,7 +496,34 @@ class PagerPageHolder(
     override fun onScaleChanged(newScale: Float) {
         super.onScaleChanged(newScale)
         viewer.activity.hideMenu()
+        // AT -->
+        updateTranslationCoords(pageView as SubsamplingScaleImageView)
+        // AT <--
     }
+
+    // AT -->
+    override fun onCenterChanged(newCenter: PointF?) {
+        super.onCenterChanged(newCenter)
+        updateTranslationCoords(pageView as SubsamplingScaleImageView)
+    }
+
+    private fun addTranslationsView() {
+        if (page.translation == null) return
+        removeView(translationsView)
+        translationsView = PagerTranslationsView(context, translation = page.translation!!, font = font)
+        if (!showTranslations) translationsView?.hide()
+        addView(translationsView, MATCH_PARENT, MATCH_PARENT)
+    }
+
+    private fun updateTranslationCoords(vi: SubsamplingScaleImageView) {
+        if (page.translation == null) return
+        val coords = vi.sourceToViewCoord(0f, 0f)
+        if (coords != null) {
+            translationsView?.viewTLState?.value = coords
+        }
+        translationsView?.scaleState?.value = vi.scale
+    }
+    // AT <--
 
     private fun showErrorLayout(error: Throwable?): ReaderErrorBinding {
         if (errorLayout == null) {

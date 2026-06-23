@@ -66,7 +66,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
         Injekt.get<BasePreferences>().alwaysDecodeLongStripWithSSIV().get()
     }
 
-    private var pageView: View? = null
+    // AT -->
+    internal var pageView: View? = null
+    // AT <--
 
     private var config: Config? = null
 
@@ -74,6 +76,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
     var onImageLoadError: ((Throwable?) -> Unit)? = null
     var onScaleChanged: ((newScale: Float) -> Unit)? = null
     var onViewClicked: (() -> Unit)? = null
+    // AT -->
+    var onCenterChanged: ((PointF?) -> Unit)? = null
+    // AT <--
 
     /**
      * For automatic background. Will be set as background color when [onImageLoaded] is called.
@@ -95,6 +100,13 @@ open class ReaderPageImageView @JvmOverloads constructor(
     open fun onScaleChanged(newScale: Float) {
         onScaleChanged?.invoke(newScale)
     }
+
+    // AT -->
+    @CallSuper
+    open fun onCenterChanged(newCenter: PointF?) {
+        onCenterChanged?.invoke(newCenter)
+    }
+    // AT <--
 
     @CallSuper
     open fun onViewClicked() {
@@ -286,6 +298,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
 
                     override fun onCenterChanged(newCenter: PointF?, origin: Int) {
                         // Not used
+                        // AT -->
+                        this@ReaderPageImageView.onCenterChanged(newCenter)
+                        // AT <--
                     }
                 },
             )

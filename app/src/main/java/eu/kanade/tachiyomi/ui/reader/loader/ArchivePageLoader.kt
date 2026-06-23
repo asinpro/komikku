@@ -17,11 +17,19 @@ import mihon.core.archive.ArchiveReader
 import tachiyomi.core.common.util.system.ImageUtil
 import uy.kohesive.injekt.injectLazy
 import java.io.File
+// AT -->
+import eu.kanade.translation.model.PageTranslation
+// AT <--
 
 /**
  * Loader used to load a chapter from an archive file.
  */
-internal class ArchivePageLoader(private val reader: ArchiveReader) : PageLoader() {
+internal class ArchivePageLoader(
+    private val reader: ArchiveReader,
+    // AT -->
+    private val translations: Map<String, PageTranslation> = emptyMap(),
+    // AT <--
+) : PageLoader() {
     // SY -->
     private val mutex = Mutex()
     private val context: Application by injectLazy()
@@ -62,7 +70,20 @@ internal class ArchivePageLoader(private val reader: ArchiveReader) : PageLoader
     override suspend fun getPages(): List<ReaderPage> = reader.useEntries { entries ->
         // SY -->
         if (readerPreferences.archiveReaderMode().get() == ReaderPreferences.ArchiveReaderMode.CACHE_TO_DISK) {
-            return DirectoryPageLoader(UniFile.fromFile(tmpDir)!!).getPages()
+            // AT -->
+            val pages = DirectoryPageLoader(UniFile.fromFile(tmpDir)!!).getPages()
+            val sortedEntries = entries
+                .filter { it.isFile && ImageUtil.isImage(it.name) { reader.getInputStream(it.name)!! } }
+                .sortedWith { f1, f2 -> f1.name.compareToCaseInsensitiveNaturalOrder(f2.name) }
+                .toList()
+            pages.forEachIndexed { index, page ->
+                val entry = sortedEntries.getOrNull(index)
+                if (entry != null) {
+                    page.translation = translations[entry.name]
+                }
+            }
+            return pages
+            // AT <--
         }
         // SY <--
         entries
@@ -87,6 +108,9 @@ internal class ArchivePageLoader(private val reader: ArchiveReader) : PageLoader
                 val imageBytes by lazy { runBlocking { imageBytesDeferred?.await() } }
                 // SY <--
                 ReaderPage(i).apply {
+                    // AT -->
+                    translation = translations[entry.name]
+                    // AT <--
                     // SY -->
                     stream = { imageBytes?.copyOf()?.inputStream() ?: reader.getInputStream(entry.name)!! }
                     // SY <--

@@ -290,6 +290,9 @@ private val settingScreens = listOf(
     SettingsLibraryScreen,
     SettingsReaderScreen,
     SettingsDownloadScreen,
+    // AT -->
+    SettingsTranslationScreen,
+    // AT <--
     SettingsTrackingScreen,
     // AM (CONNECTIONS) -->
     SettingsConnectionScreen,

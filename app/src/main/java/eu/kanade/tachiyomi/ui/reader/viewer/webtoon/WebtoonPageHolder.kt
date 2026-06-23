@@ -28,6 +28,17 @@ import logcat.LogPriority
 import okio.Buffer
 import okio.BufferedSource
 import tachiyomi.core.common.i18n.stringResource
+// AT -->
+import android.graphics.PointF
+import eu.kanade.translation.data.TranslationFont
+import eu.kanade.translation.presentation.WebtoonTranslationsView
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import tachiyomi.domain.translation.TranslationPreferences
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
+// AT <--
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.lang.withUIContext
@@ -48,7 +59,17 @@ class WebtoonPageHolder(
     // KMK -->
     @ColorInt private val seedColor: Int? = null,
     // KMK <--
+    // AT -->
+    translationPreferences: TranslationPreferences = Injekt.get(),
+    private val font: TranslationFont = TranslationFont.fromPref(translationPreferences.translationFont()),
+    readerPreferences: ReaderPreferences = Injekt.get(),
+    // AT <--
 ) : WebtoonBaseHolder(frame, viewer) {
+
+    // AT -->
+    private var showTranslations = true
+    private var translationsView: WebtoonTranslationsView? = null
+    // AT <--
 
     /**
      * Loading progress bar to indicate the current progress.
@@ -90,6 +111,18 @@ class WebtoonPageHolder(
         frame.onImageLoaded = { onImageDecoded() }
         frame.onImageLoadError = { error -> setError(error) }
         frame.onScaleChanged = { viewer.activity.hideMenu() }
+
+        // AT -->
+        showTranslations = readerPreferences.showTranslations().get()
+        readerPreferences.showTranslations().changes().onEach {
+            showTranslations = it
+            if (it) {
+                translationsView?.show()
+            } else {
+                translationsView?.hide()
+            }
+        }.launchIn(scope)
+        // AT <--
     }
 
     /**
@@ -151,7 +184,12 @@ class WebtoonPageHolder(
                             progressIndicator.setProgress(value)
                         }
                     }
-                    Page.State.Ready -> setImage()
+                    Page.State.Ready -> {
+                        setImage()
+                        // AT -->
+                        addTranslationsView()
+                        // AT <--
+                    }
                     is Page.State.Error -> setError(state.error)
                 }
             }
@@ -253,6 +291,9 @@ class WebtoonPageHolder(
     private fun setError(error: Throwable?) {
         progressContainer.isVisible = false
         initErrorLayout(error)
+        // AT -->
+        translationsView?.hide()
+        // AT <--
     }
 
     /**
@@ -261,6 +302,9 @@ class WebtoonPageHolder(
     private fun onImageDecoded() {
         progressContainer.isVisible = false
         removeErrorLayout()
+        // AT -->
+        translationsView?.show()
+        // AT <--
     }
 
     /**
@@ -324,4 +368,14 @@ class WebtoonPageHolder(
             errorLayout = null
         }
     }
+
+    // AT -->
+    private fun addTranslationsView() {
+        if (page?.translation == null) return
+        frame.removeView(translationsView)
+        translationsView = WebtoonTranslationsView(context, translation = page!!.translation!!, font = font)
+        if (!showTranslations) translationsView?.hide()
+        frame.addView(translationsView, MATCH_PARENT, MATCH_PARENT)
+    }
+    // AT <--
 }

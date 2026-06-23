@@ -48,6 +48,11 @@ import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.manga.DownloadAction
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
+// AT -->
+import eu.kanade.presentation.manga.components.ChapterTranslationAction
+import eu.kanade.translation.model.Translation
+import eu.kanade.translation.TranslationManager
+// AT <--
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.data.coil.getBestColor
 import eu.kanade.tachiyomi.data.download.DownloadCache
@@ -235,6 +240,9 @@ class MangaScreenModel(
     private val insertLibraryUpdateErrorMessages: InsertLibraryUpdateErrorMessages = Injekt.get(),
     private val deleteChaptersFromDb: DeleteChapters = Injekt.get(),
     // KMK <--
+    // AT -->
+    private val translationManager: TranslationManager = Injekt.get(),
+    // AT <--
 ) : StateScreenModel<MangaScreenModel.State>(State.Loading) {
 
     private val successState: State.Success?
@@ -431,6 +439,9 @@ class MangaScreenModel(
         }
 
         observeDownloads()
+        // AT -->
+        observeTranslations()
+        // AT <--
 
         screenModelScope.launchIO {
             val manga = getMangaAndChapters.awaitManga(mangaId)
@@ -1066,6 +1077,75 @@ class MangaScreenModel(
         }
     }
 
+    // AT -->
+    private fun observeTranslations() {
+        screenModelScope.launchIO {
+            translationManager.statusFlow()
+                .filter { it.manga.id == successState?.manga?.id }
+                .catch { error -> logcat(LogPriority.ERROR, error) }
+                .flowWithLifecycle(lifecycle)
+                .collect {
+                    withUIContext {
+                        updateTranslationState(it)
+                    }
+                }
+        }
+    }
+
+    private fun updateTranslationState(translation: Translation) {
+        updateSuccessState { successState ->
+            val modifiedIndex = successState.chapters.indexOfFirst { it.id == translation.chapter.id }
+            if (modifiedIndex < 0) return@updateSuccessState successState
+
+            val newChapters = successState.chapters.toMutableList().apply {
+                val item = removeAt(modifiedIndex)
+                    .copy(translationState = translation.status)
+                add(modifiedIndex, item)
+            }
+            successState.copy(chapters = newChapters)
+        }
+    }
+
+    fun runChapterTranslationActions(
+        item: ChapterList.Item,
+        action: ChapterTranslationAction,
+    ) {
+        when (action) {
+            ChapterTranslationAction.START -> {
+                if (item.downloadState != Download.State.DOWNLOADED) return
+                val manga = successState?.manga ?: return
+                screenModelScope.launchNonCancellable {
+                    translationManager.translateChapter(manga, item.chapter)
+                }
+            }
+
+            ChapterTranslationAction.CANCEL -> {
+                val translation = translationManager.getQueuedTranslationOrNull(item.id)
+                if (translation != null) {
+                    translationManager.cancelQueuedTranslation(translation)
+                }
+            }
+
+            ChapterTranslationAction.DELETE -> {
+                val manga = successState?.manga ?: return
+                val source = successState?.source ?: return
+                translationManager.deleteTranslation(item.chapter, manga, source)
+                updateSuccessState { successState ->
+                    val modifiedIndex = successState.chapters.indexOfFirst { it.id == item.id }
+                    if (modifiedIndex < 0) return@updateSuccessState successState
+
+                    val newChapters = successState.chapters.toMutableList().apply {
+                        val chapterItem = removeAt(modifiedIndex)
+                            .copy(translationState = Translation.State.NOT_TRANSLATED)
+                        add(modifiedIndex, chapterItem)
+                    }
+                    successState.copy(chapters = newChapters)
+                }
+            }
+        }
+    }
+    // AT <--
+
     private fun List<Chapter>.toChapterListItems(
         manga: Manga,
         // SY -->
@@ -1107,6 +1187,19 @@ class MangaScreenModel(
                 else -> Download.State.NOT_DOWNLOADED
             }
 
+            // AT -->
+            var translationState = Translation.State.NOT_TRANSLATED
+            if (downloadState == Download.State.DOWNLOADED) {
+                translationState = translationManager.getChapterTranslationStatus(
+                    chapter.id,
+                    chapter.name,
+                    chapter.scanlator,
+                    manga.ogTitle,
+                    manga.source,
+                )
+            }
+            // AT <--
+
             ChapterList.Item(
                 chapter = chapter,
                 downloadState = downloadState,
@@ -1116,6 +1209,9 @@ class MangaScreenModel(
                 sourceName = source?.getNameForMangaInfo(),
                 showScanlator = !isExhManga,
                 // SY <--
+                // AT -->
+                translationState = translationState,
+                // AT <--
             )
         }
     }
@@ -2152,6 +2248,9 @@ sealed class ChapterList {
         val sourceName: String?,
         val showScanlator: Boolean,
         // SY <--
+        // AT -->
+        val translationState: Translation.State = Translation.State.NOT_TRANSLATED,
+        // AT <--
     ) : ChapterList() {
         val id = chapter.id
         val isDownloaded = downloadState == Download.State.DOWNLOADED

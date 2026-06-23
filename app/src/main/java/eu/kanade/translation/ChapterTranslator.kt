@@ -206,7 +206,7 @@ class ChapterTranslator(
                     .build(translationPreferences, translation.fromLang, translation.toLang)
             }
             // Directory where translations for a manga is stored
-            val translationMangaDir = provider.getMangaDir(translation.manga.title, translation.source)
+            val translationMangaDir = provider.getMangaDir(translation.manga.ogTitle, translation.source)
 
             // translations save file
             val saveFile = provider.getTranslationFileName(translation.chapter.name, translation.chapter.scanlator)
@@ -216,7 +216,7 @@ class ChapterTranslator(
                 translation.chapter.name,
                 translation.chapter.scanlator,
                 translation.chapter.url,
-                translation.manga.title,
+                translation.manga.ogTitle,
                 translation.source,
             )!!
 
