@@ -65,6 +65,17 @@ A free and open source manga reader which is based off TachiyomiSY & Mihon/Tachi
 - Always up-to-date with Mihon & SY
 - More app themes & better UI, improvements...
 
+<details>
+  <summary>Features from Tachiyomi AT</summary>
+
+### All features from TachiyomiAT:
+- **In-app manga translation**, ported from [TachiyomiAT](https://github.com/mannu691/TachiyomiAT): OCR each downloaded page (Google ML Kit) and translate detected text (ML Kit offline / free Google Translate / Gemini / OpenRouter), then render the translation as an overlay in the reader (pager and webtoon viewers).
+  - Per-chapter translate / cancel / delete actions on the manga screen, with a live chapter-list indicator (queued / translating / translated / error).
+  - Dedicated translation settings screen (source/target language, engine selection, API keys, overlay font).
+  - Translations are cached as JSON under `<storage>/translations/<source>/<manga>/<chapter>.json`.
+  - To keep merge conflicts with upstream low, this code is isolated in the new `eu.kanade.translation` package and the new `:i18n-at` module; the few touched upstream files are wrapped in `// AT --> ... // AT <--` markers.
+
+</details>
 
 <details>
   <summary>Features from Mihon / Tachiyomi</summary>
