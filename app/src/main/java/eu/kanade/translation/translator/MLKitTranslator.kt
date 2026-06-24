@@ -17,8 +17,8 @@ class MLKitTranslator(
         TranslatorOptions.Builder().setSourceLanguage(fromLang.code)
             .setTargetLanguage(
                 TranslateLanguage.fromLanguageTag(
-                    if (toLang.code.startsWith("zh")) "zh" else toLang.code
-                ) ?: TranslateLanguage.ENGLISH
+                    if (toLang.code.startsWith("zh")) "zh" else toLang.code,
+                ) ?: TranslateLanguage.ENGLISH,
             )
             .build(),
     )

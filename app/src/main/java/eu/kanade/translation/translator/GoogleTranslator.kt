@@ -1,14 +1,14 @@
 package eu.kanade.translation.translator
 
 import eu.kanade.tachiyomi.network.NetworkHelper
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import eu.kanade.tachiyomi.network.await
 import eu.kanade.translation.model.PageTranslation
 import eu.kanade.translation.recognizer.TextRecognizerLanguage
 import okhttp3.Request
 import org.json.JSONArray
 import tachiyomi.core.common.util.system.logcat
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import java.io.UnsupportedEncodingException
 import java.net.URLEncoder
 
@@ -91,17 +91,17 @@ class GoogleTranslator(
 
         var j: Long = 406644
         for (num in list) {
-            j = RL(j + num.toLong(), "+-a^+6")
+            j = rL(j + num.toLong(), "+-a^+6")
         }
-        var rL = RL(j, "+-3^+b+-f") xor 3293161072L
-        if (rL < 0) {
-            rL = (rL and 2147483647L) + 2147483648L
+        var rLVal = rL(j, "+-3^+b+-f") xor 3293161072L
+        if (rLVal < 0) {
+            rLVal = (rLVal and 2147483647L) + 2147483648L
         }
-        val j2 = rL % 1000000L
+        val j2 = rLVal % 1000000L
         return "$j2.${406644L xor j2}"
     }
 
-    private fun RL(j: Long, str: String): Long {
+    private fun rL(j: Long, str: String): Long {
         var result = j
         var i = 0
         while (i < str.length - 2) {
@@ -113,8 +113,6 @@ class GoogleTranslator(
         return result
     }
 
-
     override fun close() {
     }
-
 }

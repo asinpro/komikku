@@ -1,8 +1,6 @@
 package eu.kanade.translation.translator
 
 import eu.kanade.tachiyomi.network.NetworkHelper
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import eu.kanade.tachiyomi.network.await
 import eu.kanade.translation.model.PageTranslation
 import eu.kanade.translation.recognizer.TextRecognizerLanguage
@@ -16,6 +14,8 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 
 class OpenRouterTranslator(
     override val fromLang: TextRecognizerLanguage,
@@ -27,7 +27,6 @@ class OpenRouterTranslator(
 ) : TextTranslator {
     private val okHttpClient = Injekt.get<NetworkHelper>().client
     override suspend fun translate(pages: MutableMap<String, PageTranslation>) {
-
         try {
             val data = pages.mapValues { (k, v) -> v.blocks.map { b -> b.text } }
             val json = JSONObject(data)
@@ -84,7 +83,6 @@ class OpenRouterTranslator(
                         put("content", "JSON $json")
                     }
                 }
-
             }.toString()
             val body = jsonObject.toRequestBody(mediaType)
             val access = "https://openrouter.ai/api/v1/chat/completions"
@@ -109,8 +107,6 @@ class OpenRouterTranslator(
                 v.blocks =
                     v.blocks.filterNot { it.translation.contains("RTMTH") }.toMutableList()
             }
-
-
         } catch (e: Exception) {
             logcat { "Image Translation Error : ${e.stackTraceToString()}" }
             throw e
@@ -119,6 +115,4 @@ class OpenRouterTranslator(
 
     override fun close() {
     }
-
-
 }

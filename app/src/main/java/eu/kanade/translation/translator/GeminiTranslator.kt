@@ -14,8 +14,8 @@ import org.json.JSONObject
 class GeminiTranslator(
     override val fromLang: TextRecognizerLanguage,
     override val toLang: TextTranslatorLanguage,
-     apiKey: String,
-     modelName: String,
+    apiKey: String,
+    modelName: String,
     val maxOutputToken: Int,
     val temp: Float,
 ) : TextTranslator {
@@ -73,7 +73,7 @@ class GeminiTranslator(
                     "* Ensure the output JSON structure perfectly mirrors the input structure.\n" +
                     "Return {[key:string]:Array<String>}",
 
-                )
+            )
         },
     )
 
@@ -101,6 +101,4 @@ class GeminiTranslator(
 
     override fun close() {
     }
-
-
 }

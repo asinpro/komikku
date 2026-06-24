@@ -10,16 +10,14 @@ import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
-import mihon.core.archive.archiveReader
-import tachiyomi.domain.manga.model.Manga
-import uy.kohesive.injekt.injectLazy
-// AT -->
 import eu.kanade.translation.TranslationManager
 import eu.kanade.translation.model.PageTranslation
+import mihon.core.archive.archiveReader
 import tachiyomi.core.common.util.system.ImageUtil
+import tachiyomi.domain.manga.model.Manga
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-// AT <--
+import uy.kohesive.injekt.injectLazy
 
 /**
  * Loader used to load a chapter from the downloaded chapters.

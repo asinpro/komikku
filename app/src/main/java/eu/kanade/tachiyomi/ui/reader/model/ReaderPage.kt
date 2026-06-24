@@ -1,9 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader.model
 
 import eu.kanade.tachiyomi.source.model.Page
-// AT -->
 import eu.kanade.translation.model.PageTranslation
-// AT <--
 import java.io.InputStream
 
 open class ReaderPage(
